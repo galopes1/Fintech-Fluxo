@@ -1,0 +1,1025 @@
+/* ==========================================================================
+   FLUXO — Finanças em Movimento
+   Design System, Design Tokens, Layout Mechanics & Purposeful Motion
+   Separado do HTML conforme especificação do projeto FIAP Fintech
+   ========================================================================== */
+
+:root {
+  /* Shell (Committed Fluxo Midnight Navy) */
+  --shell-bg: #0A1628;
+  --shell-surface: #11223C;
+  --shell-hover: rgba(255, 255, 255, 0.06);
+  --shell-active: rgba(16, 199, 120, 0.14);
+  --shell-border: rgba(148, 179, 214, 0.14);
+  --shell-text: #F4F8FC;
+  --shell-muted: #97ACC7;
+  --shell-accent: #10C778;
+
+  /* Workspace Canvas (Architectural Porcelain — WCAG AA+) */
+  --canvas-bg: #F3F6FA;
+  --surface: #FFFFFF;
+  --surface-subtle: #F7F9FC;
+  --surface-hover: #F0F4FA;
+  --border: #DEE5F0;
+  --border-strong: #C5D2E3;
+
+  /* Typography Ink */
+  --ink: #0B172A;
+  --ink-secondary: #3E506B;
+  --ink-muted: #596D88;
+
+  /* Brand & Semantic Financial Tokens (All >= 4.5:1 text contrast) */
+  --brand: #00824B;
+  --brand-hover: #006B3E;
+  --brand-ink: #FFFFFF;
+  --brand-soft: #E6F7EF;
+  --brand-soft-text: #00663A;
+
+  --amber: #D97706;
+  --amber-soft: #FEF3C7;
+  --amber-text: #92400E;
+
+  --danger: #DC2626;
+  --danger-soft: #FEE2E2;
+  --danger-text: #991B1B;
+
+  --blue: #1D4ED8;
+  --blue-soft: #EFF6FF;
+  --blue-text: #1E40AF;
+
+  /* Categorical Chart Palette */
+  --cat-moradia: #008F52;
+  --cat-transporte: #1D4ED8;
+  --cat-lazer: #D97706;
+  --cat-compras: #6D28D9;
+  --cat-alimentacao: #0D9488;
+  --cat-saude: #E11D48;
+
+  /* Radii & Elevation (Elevation declared once: hairline border for cards, soft shadow only for floating overlays) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-overlay: 0 24px 48px -12px rgba(10, 22, 40, 0.22), 0 8px 16px -6px rgba(10, 22, 40, 0.08);
+  --shadow-toast: 0 14px 32px -8px rgba(10, 22, 40, 0.28);
+
+  /* Motion Curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --sidebar-w: 256px;
+}
+
+/* Optional Fluxo Midnight Dark Theme (Honors Dark Wireframe Option) */
+[data-theme="dark"] {
+  --shell-bg: #07101E;
+  --shell-surface: #0E1B30;
+  --shell-border: rgba(148, 179, 214, 0.13);
+
+  --canvas-bg: #0B1526;
+  --surface: #111F36;
+  --surface-subtle: #162642;
+  --surface-hover: #1B2D4D;
+  --border: rgba(148, 179, 214, 0.15);
+  --border-strong: rgba(148, 179, 214, 0.28);
+
+  --ink: #F3F7FC;
+  --ink-secondary: #B8C8DE;
+  --ink-muted: #8FA4C2;
+
+  --brand: #008A50;
+  --brand-hover: #00A15E;
+  --brand-ink: #FFFFFF;
+  --brand-soft: rgba(16, 199, 120, 0.14);
+  --brand-soft-text: #4EE3A1;
+
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --amber-text: #FCD34D;
+
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --danger-text: #FCA5A5;
+
+  --blue-soft: rgba(59, 130, 246, 0.16);
+  --blue-text: #93C5FD;
+
+  --shadow-overlay: 0 28px 60px -12px rgba(2, 6, 14, 0.72), 0 8px 20px -6px rgba(2, 6, 14, 0.5);
+}
+
+/* ==========================================================================
+   Base & Browser Surfaces (Themed Selection, Scrollbar, Caret, Focus Ring)
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--canvas-bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--canvas-bg);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-x: clip;
+  caret-color: var(--brand);
+  transition: background-color 220ms var(--ease-in-out), color 220ms var(--ease-in-out);
+}
+
+::selection {
+  background-color: rgba(0, 130, 75, 0.22);
+  color: var(--ink);
+}
+
+[data-theme="dark"] ::selection {
+  background-color: rgba(16, 199, 120, 0.32);
+  color: #FFFFFF;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+/* Accessible focus-visible rings */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.fluxo-sidebar :where(a, button):focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: 2px;
+}
+
+/* Numeric precision & tabular alignment */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-data {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   App Shell Architecture
+   ========================================================================== */
+.fluxo-shell {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+/* Sidebar Rail */
+.fluxo-sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background-color: var(--shell-bg);
+  color: var(--shell-text);
+  border-right: 1px solid var(--shell-border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  transition: transform 320ms var(--ease-out-expo);
+}
+
+.fluxo-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Navigation items */
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--shell-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-in-out), color 160ms var(--ease-in-out);
+}
+
+.nav-item:hover {
+  background-color: var(--shell-hover);
+  color: var(--shell-text);
+}
+
+.nav-item[aria-current="page"] {
+  background-color: var(--shell-active);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.nav-item[aria-current="page"] .nav-icon {
+  color: var(--shell-accent);
+}
+
+.nav-badge {
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Surfaces, Controls & Semantic Components
+   ========================================================================== */
+.surface-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: background-color 220ms var(--ease-in-out), border-color 220ms var(--ease-in-out);
+}
+
+.surface-subtle {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.text-ink { color: var(--ink); }
+.text-ink-secondary { color: var(--ink-secondary); }
+.text-ink-muted { color: var(--ink-muted); }
+.border-hairline { border-color: var(--border); }
+
+/* Primary & Secondary Buttons (Touch target >= 44px) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background-color: var(--brand);
+  color: var(--brand-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-in-out), transform 120ms var(--ease-out-expo);
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-hover);
+}
+
+.btn-primary:active {
+  transform: scale(0.985);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-in-out), border-color 160ms var(--ease-in-out), transform 120ms var(--ease-out-expo);
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--ink-muted);
+}
+
+.btn-secondary:active {
+  transform: scale(0.985);
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms var(--ease-in-out), color 150ms var(--ease-in-out), border-color 150ms var(--ease-in-out);
+}
+
+.btn-icon:hover {
+  background-color: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+/* Segmented Month Switcher */
+.segmented-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  gap: 2px;
+}
+
+.segmented-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 180ms var(--ease-in-out), background-color 180ms var(--ease-in-out);
+}
+
+.segmented-btn:hover {
+  color: var(--ink);
+}
+
+.segmented-btn[aria-pressed="true"] {
+  background-color: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(10, 22, 40, 0.08);
+}
+
+/* Semantic Status Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pill-success {
+  background-color: var(--brand-soft);
+  color: var(--brand-soft-text);
+}
+
+.pill-warning {
+  background-color: var(--amber-soft);
+  color: var(--amber-text);
+}
+
+.pill-danger {
+  background-color: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.pill-info {
+  background-color: var(--blue-soft);
+  color: var(--blue-text);
+}
+
+/* ==========================================================================
+   Signature Move: Fluxo Cashflow Runway Bar & Interactive SVG Donut Chart
+   ========================================================================== */
+.runway-track {
+  position: relative;
+  height: 12px;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow: visible;
+}
+
+.runway-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 520ms var(--ease-out-expo), background-color 300ms var(--ease-in-out);
+}
+
+/* 75% Alert Threshold Notch on Runway */
+.runway-threshold {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: 75%;
+  width: 2px;
+  background-color: var(--ink);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.runway-threshold-label {
+  position: absolute;
+  top: -20px;
+  left: 75%;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Hide redundant scrollbar on horizontal chip rail */
+.chip-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chip-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Interactive Donut Chart */
+.donut-wrapper {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.donut-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.donut-segment {
+  fill: none;
+  stroke-width: 26;
+  cursor: pointer;
+  transition: stroke-dasharray 540ms var(--ease-out-expo),
+              stroke-dashoffset 540ms var(--ease-out-expo),
+              stroke-width 220ms var(--ease-out-expo),
+              opacity 200ms var(--ease-in-out);
+}
+
+.donut-segment:hover,
+.donut-segment.is-active {
+  stroke-width: 32;
+}
+
+.donut-svg.has-focus .donut-segment:not(.is-active) {
+  opacity: 0.34;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.25rem;
+  pointer-events: none;
+}
+
+/* Interactive Legend Row */
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-in-out), border-color 160ms var(--ease-in-out);
+}
+
+.legend-row:hover,
+.legend-row.is-active {
+  background-color: var(--surface-subtle);
+  border-color: var(--border);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Budget Progress Bars & Toggle Switches (US02)
+   ========================================================================== */
+.budget-track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--surface-subtle);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.budget-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 480ms var(--ease-out-expo), background-color 260ms var(--ease-in-out);
+}
+
+/* Accessible Custom Switch */
+.fluxo-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 0;
+  background-color: var(--border-strong);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 180ms var(--ease-in-out);
+}
+
+.fluxo-switch[aria-checked="true"] {
+  background-color: var(--brand);
+}
+
+.fluxo-switch-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(10, 22, 40, 0.25);
+  transform: translateX(0);
+  transition: transform 200ms var(--ease-out-expo);
+}
+
+.fluxo-switch[aria-checked="true"] .fluxo-switch-thumb {
+  transform: translateX(18px);
+}
+
+/* ==========================================================================
+   Ledger / Transaction Rows & Interactive Filters
+   ========================================================================== */
+.tx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--border);
+  transition: background-color 150ms var(--ease-in-out);
+}
+
+.tx-row:first-child {
+  border-top: 0;
+}
+
+.tx-row:hover {
+  background-color: var(--surface-hover);
+}
+
+.tx-row.is-new {
+  animation: txSlideIn 440ms var(--ease-out-expo);
+}
+
+@keyframes txSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+    background-color: var(--brand-soft);
+  }
+  65% {
+    background-color: var(--brand-soft);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    background-color: transparent;
+  }
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 36px;
+  padding: 0 0.8125rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-in-out), color 150ms var(--ease-in-out), border-color 150ms var(--ease-in-out);
+}
+
+.filter-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.filter-chip[aria-pressed="true"] {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Fluxo Virtual Card Micro-Component (Clean Architectural Vector)
+   ========================================================================== */
+.fluxo-card-visual {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0A1628 0%, #132A4B 62%, #0C253A 100%);
+  color: #FFFFFF;
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fluxo-card-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 92% 14%, rgba(16, 199, 120, 0.24) 0%, transparent 52%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Slide-Over Drawer (Nova Transação — US01 + Fluxo A1/E1)
+   ========================================================================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(10, 22, 40, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-in-out);
+}
+
+.drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 320ms var(--ease-out-expo);
+  visibility: hidden;
+}
+
+.drawer-panel.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.drawer-panel.is-closing {
+  transition-duration: 220ms;
+}
+
+/* Form Inputs */
+.fluxo-input,
+.fluxo-select,
+.fluxo-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  transition: border-color 150ms var(--ease-in-out), box-shadow 150ms var(--ease-in-out);
+}
+
+.fluxo-input::placeholder,
+.fluxo-textarea::placeholder {
+  color: var(--ink-muted);
+}
+
+.fluxo-input:focus,
+.fluxo-select:focus,
+.fluxo-textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(0, 130, 75, 0.16);
+}
+
+.fluxo-input.is-error,
+.fluxo-select.is-error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+/* Payment Method Selector Cards */
+.pay-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 46px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-in-out), background-color 150ms var(--ease-in-out), color 150ms var(--ease-in-out);
+}
+
+.pay-option:hover {
+  background-color: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.pay-option[aria-checked="true"] {
+  border-color: var(--brand);
+  background-color: var(--brand-soft);
+  color: var(--brand-soft-text);
+}
+
+/* Dropzone for Comprovante */
+.receipt-dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 12px;
+  background-color: var(--surface-subtle);
+  padding: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-in-out), background-color 160ms var(--ease-in-out);
+}
+
+.receipt-dropzone:hover,
+.receipt-dropzone.is-dragover {
+  border-color: var(--brand);
+  background-color: var(--brand-soft);
+}
+
+/* ==========================================================================
+   View Switching & Privacy Mask
+   ========================================================================== */
+.app-view {
+  display: none;
+}
+
+.app-view.is-active {
+  display: block;
+  animation: viewReveal 220ms var(--ease-out-expo);
+}
+
+@keyframes viewReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Privacy Mode Blur (Real Fintech Feature) */
+body.is-private .sensitive-value {
+  filter: blur(8px);
+  user-select: none;
+  transition: filter 180ms var(--ease-in-out);
+}
+
+.sensitive-value {
+  transition: filter 180ms var(--ease-in-out);
+}
+
+/* ==========================================================================
+   Toast Notifications
+   ========================================================================== */
+.toast-stack {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  max-width: min(380px, calc(100vw - 2.5rem));
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  background-color: var(--shell-bg);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-toast);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  animation: toastIn 260ms var(--ease-out-expo);
+}
+
+.toast-item.is-leaving {
+  animation: toastOut 180ms var(--ease-in-out) forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Desktop -> Tablet -> Mobile)
+   ========================================================================== */
+.mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background-color: rgba(10, 22, 40, 0.52);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-in-out);
+}
+
+.mobile-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 1023px) {
+  .fluxo-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .fluxo-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .fluxo-main {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .tx-row {
+    padding: 0.875rem 1rem;
+  }
+
+  .donut-wrapper {
+    width: 212px;
+    height: 212px;
+  }
+
+  .toast-stack {
+    right: 1rem;
+    left: 1rem;
+    bottom: 1rem;
+    max-width: none;
+  }
+}
+
+/* ==========================================================================
+   Print / Exportar PDF Styling (US05 — Works 100% Offline via file://)
+   ========================================================================== */
+.print-only-header {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0B172A !important;
+  }
+
+  .fluxo-sidebar,
+  .no-print,
+  .drawer-backdrop,
+  .drawer-panel,
+  .toast-stack,
+  .mobile-backdrop {
+    display: none !important;
+  }
+
+  .fluxo-main {
+    margin-left: 0 !important;
+  }
+
+  .print-only-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #0B172A;
+  }
+
+  .surface-panel {
+    border: 1px solid #CBD5E1 !important;
+    break-inside: avoid;
+  }
+
+  body.is-private .sensitive-value {
+    filter: none !important;
+  }
+}
+
+/* Theme-aware mobile logo mark (strictly hidden on desktop >= 1024px) */
+.logo-mark-dark { display: none; }
+[data-theme="dark"] .logo-mark-light { display: none; }
+[data-theme="dark"] .logo-mark-dark { display: block; }
+@media (min-width: 1024px) {
+  .logo-mark-light,
+  .logo-mark-dark {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion (Mandatory Accessibility)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluxo — Suas Finanças em Movimento</title>
+  <meta name="description" content="Painel de gestão financeira pessoal Fluxo: controle de entradas, saídas, distribuição por categoria, teto de gastos e contas recorrentes.">
+  <link rel="icon" type="image/png" href="assets/logo-mark-dark.png">
+
+  <!-- Tipografia Expressiva & Precisão Tabular -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN oficial (abre diretamente pelo arquivo .html sem etapa de build) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            fluxo: {
+              navy: '#0A1628',
+              emerald: '#00824B',
+              mint: '#10C778',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- CSS separado em pasta /css conforme especificação -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobileBackdrop" class="mobile-backdrop lg:hidden" aria-hidden="true"></div>
+
+  <div class="fluxo-shell">
+    <!-- ====================================================================
+         SIDEBAR RAIL (Fluxo Midnight Navy Shell)
+         ==================================================================== -->
+    <aside id="sidebar" class="fluxo-sidebar" aria-label="Navegação principal">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between px-5 pt-6 pb-5 border-b border-white/10">
+        <a href="#dashboard" class="flex items-center gap-3 focus-visible:rounded-lg" data-nav="dashboard" aria-label="Fluxo — Voltar ao Dashboard">
+          <img
+            src="assets/logo-fluxo-light.png"
+            alt="Fluxo — Suas Finanças em Movimento"
+            width="136"
+            height="88"
+            class="h-14 w-auto object-contain"
+            fetchpriority="high"
+          >
+        </a>
+        <button
+          id="closeSidebarBtn"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
+          aria-label="Fechar menu lateral"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Action inside Sidebar -->
+      <div class="px-4 pt-5 pb-3">
+        <button
+          type="button"
+          class="btn-primary w-full justify-center shadow-none"
+          data-open-drawer
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+          <span>Nova transação</span>
+        </button>
+      </div>
+
+      <!-- Main Navigation -->
+      <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto" aria-label="Seções do painel">
+        <button type="button" class="nav-item" data-nav="dashboard" aria-current="page">
+          <svg class="nav-icon shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="limites">
+          <svg class="nav-icon shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
+          </svg>
+          <span>Teto de gastos</span>
+          <span id="sidebarAlertBadge" class="nav-badge bg-amber-500/20 text-amber-300 font-mono-data">2</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="contas">
+          <svg class="nav-icon shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+          </svg>
+          <span>Contas fixas</span>
+          <span id="sidebarBillsBadge" class="nav-badge bg-white/10 text-slate-200 font-mono-data">3</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="extrato">
+          <svg class="nav-icon shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>
+          </svg>
+          <span>Extrato e PDF</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Controls: Theme Toggle + User Profile -->
+      <div class="p-4 mt-auto border-t border-white/10 space-y-3">
+        <!-- Theme Switch -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="nav-item justify-between px-3 py-2 text-sm"
+          aria-pressed="false"
+        >
+          <span class="flex items-center gap-2.5">
+            <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <svg id="themeIconSun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <span id="themeToggleLabel">Modo escuro</span>
+          </span>
+          <span class="text-xs text-slate-400 font-mono-data" id="themeToggleState">OFF</span>
+        </button>
+
+        <!-- User Account Profile (Gabriel Lopes) -->
+        <div class="flex items-center gap-3 px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+          <div class="relative shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-bold text-sm tracking-tight" aria-hidden="true">
+            GL
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#0A1628]" title="Conta ativa"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-white truncate">Gabriel Lopes</p>
+            <p class="text-xs text-slate-400 truncate">Conta Fluxo · ADS FIAP</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN WORKSPACE
+         ==================================================================== -->
+    <div class="fluxo-main">
+      <!-- Print-only Official Statement Header (US05) -->
+      <div class="print-only-header px-6 pt-6">
+        <div class="flex items-center gap-4">
+          <img src="assets/logo-fluxo-dark.png" alt="Fluxo" width="120" height="78" class="h-14 w-auto">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Relatório Financeiro — Fluxo</h2>
+            <p class="text-sm text-slate-600">Titular: Gabriel Antônio Lopes · Conta Pessoal</p>
+          </div>
+        </div>
+        <div class="text-right text-sm text-slate-600">
+          <p id="printPeriodLabel" class="font-semibold text-slate-900">Período: Outubro de 2026</p>
+          <p id="printGeneratedAt">Emitido pelo painel Fluxo</p>
+        </div>
+      </div>
+
+      <!-- Sticky Workspace Top Bar -->
+      <header class="no-print sticky top-0 z-30 border-b border-hairline bg-[var(--surface)]/95 backdrop-blur-sm">
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-4">
+          <div class="flex items-center justify-between lg:justify-start gap-3 min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <!-- Mobile Hamburger -->
+              <button
+                id="openSidebarBtn"
+                type="button"
+                class="lg:hidden btn-icon"
+                aria-label="Abrir menu de navegação"
+                aria-expanded="false"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+                </svg>
+              </button>
+
+              <!-- Mobile compact logo mark (theme-aware) -->
+              <img
+                src="assets/logo-mark-dark.png"
+                alt=""
+                width="32"
+                height="16"
+                class="logo-mark-light lg:hidden h-6 w-auto object-contain shrink-0"
+                aria-hidden="true"
+              >
+              <img
+                src="assets/logo-mark-light.png"
+                alt=""
+                width="32"
+                height="16"
+                class="logo-mark-dark lg:hidden h-6 w-auto object-contain shrink-0"
+                aria-hidden="true"
+              >
+
+              <div class="min-w-0">
+                <h1 id="pageTitle" class="text-lg sm:text-xl font-bold tracking-[-0.02em] text-ink truncate leading-tight">
+                  Visão geral
+                </h1>
+                <p id="pageSubtitle" class="text-xs text-ink-muted truncate mt-0.5">
+                  Entradas, saídas e metas em tempo real
+                </p>
+              </div>
+            </div>
+
+            <!-- Mobile Primary CTA inline on row 1 -->
+            <button
+              type="button"
+              class="btn-primary lg:hidden min-h-[40px] px-3 text-xs shrink-0"
+              data-open-drawer
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+              </svg>
+              <span>Lançar</span>
+            </button>
+          </div>
+
+          <!-- Right Controls: Month Switcher + Privacy + Export + Primary CTA -->
+          <div class="flex items-center justify-between lg:justify-end gap-2 shrink-0">
+            <!-- Period Segmented Switcher -->
+            <div class="segmented-control" role="group" aria-label="Selecionar mês de referência">
+              <button type="button" class="segmented-btn" data-month="2026-09" aria-pressed="false">Set/26</button>
+              <button type="button" class="segmented-btn" data-month="2026-10" aria-pressed="true">Out/26</button>
+              <button type="button" class="segmented-btn" data-month="2026-11" aria-pressed="false">Nov/26</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- Privacy Mode Eye Toggle -->
+              <button
+                id="privacyToggleBtn"
+                type="button"
+                class="btn-icon"
+                aria-label="Ocultar ou exibir valores financeiros"
+                aria-pressed="false"
+                title="Ocultar valores"
+              >
+                <svg id="eyeOpenIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="eyeClosedIcon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                  <path d="m2 2 20 20"/>
+                </svg>
+              </button>
+
+              <!-- Export PDF -->
+              <button
+                type="button"
+                id="topExportBtn"
+                class="btn-secondary hidden sm:inline-flex"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                <span>Exportar PDF</span>
+              </button>
+
+              <!-- Desktop Primary CTA -->
+              <button
+                type="button"
+                class="btn-primary hidden lg:inline-flex"
+                data-open-drawer
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14"/><path d="M5 12h14"/>
+                </svg>
+                <span>Nova transação</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================================================================
+           WORKSPACE CONTENT CONTAINER
+           ================================================================== -->
+      <main class="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
+
+        <!-- ================================================================
+             VIEW 1: DASHBOARD (Tela Principal — US03 + US01 + US02 + US04)
+             ================================================================ -->
+        <section id="view-dashboard" class="app-view is-active space-y-6" aria-labelledby="pageTitle">
+
+          <!-- Smart Budget Alert Banner (US02: triggers dynamically when >= 75%) -->
+          <div
+            id="dashboardAlertBanner"
+            class="surface-panel px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--amber-soft)] border-amber-300/60"
+            role="status"
+          >
+            <div class="flex items-start sm:items-center gap-3">
+              <span class="w-9 h-9 rounded-lg bg-amber-600/15 text-[var(--amber-text)] flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                </svg>
+              </span>
+              <div>
+                <p id="alertBannerTitle" class="text-sm font-semibold text-[var(--amber-text)]">
+                  Atenção ao orçamento mensal: 75% do teto global utilizado
+                </p>
+                <p id="alertBannerDesc" class="text-xs sm:text-sm text-[var(--amber-text)]/90">
+                  Você continua livre para registrar novas despesas — a sinalização ajuda a priorizar os próximos gastos.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-secondary text-xs min-h-[40px] shrink-0 self-start sm:self-center"
+              data-nav="limites"
+            >
+              Revisar tetos
+            </button>
+          </div>
+
+          <!-- HERO COMMAND STRIP (Asymmetric 7/5 — Signature Cashflow Runway) -->
+          <div class="surface-panel p-5 sm:p-6 lg:p-7">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              <!-- Left 7 cols: Saldo Total + Cashflow Runway Bar -->
+              <div class="lg:col-span-7 space-y-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-3">
+                  <div>
+                    <p class="text-sm font-medium text-ink-secondary">Saldo total disponível</p>
+                    <div class="mt-1 flex items-baseline gap-3 flex-wrap">
+                      <p
+                        id="kpiBalance"
+                        class="text-3xl sm:text-[2.375rem] font-extrabold tracking-[-0.03em] text-ink tabular sensitive-value leading-tight"
+                      >
+                        R$ 1.000,00
+                      </p>
+                      <span id="kpiBalanceDelta" class="pill pill-success font-mono-data">
+                        +25% livre
+                      </span>
+                    </div>
+                  </div>
+                  <span id="kpiPeriodBadge" class="text-xs font-mono-data font-medium text-ink-muted px-2.5 py-1 rounded-md bg-[var(--surface-subtle)] border border-hairline">
+                    Out/2026
+                  </span>
+                </div>
+
+                <!-- Signature Move: Segmented Cashflow Runway with 75% Alert Notch -->
+                <div class="pt-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-semibold text-ink-secondary">Comprometimento do teto mensal</span>
+                    <span id="runwayPercentPill" class="pill pill-warning font-mono-data">75% · Atenção</span>
+                  </div>
+
+                  <p class="text-xs font-mono-data text-ink-muted tabular">
+                    <span id="runwaySpentLabel" class="font-semibold text-ink sensitive-value">R$ 3.000,00</span>
+                    <span> de </span>
+                    <span id="runwayLimitLabel" class="font-semibold text-ink sensitive-value">R$ 4.000,00</span>
+                  </p>
+
+                  <div class="relative pt-6">
+                    <span class="runway-threshold-label font-mono-data">Alerta 75%</span>
+                    <div class="runway-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" id="runwayProgressBar" aria-label="Percentual utilizado do teto mensal">
+                      <div id="runwayFill" class="runway-fill bg-amber-500" style="width: 75%;"></div>
+                      <span class="runway-threshold" aria-hidden="true"></span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between text-xs text-ink-muted pt-0.5">
+                    <span>R$ 0</span>
+                    <span id="runwayRemainingText" class="font-medium text-ink-secondary sensitive-value">
+                      Restam R$ 1.000,00 dentro do teto
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right 5 cols: Structured Financial Summary Ledger (No cliché 4-card grid) -->
+              <div class="lg:col-span-5 lg:border-l lg:border-hairline lg:pl-8 divide-y divide-[var(--border)]">
+                <div class="py-3 first:pt-0 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-[var(--brand-soft)] text-[var(--brand-soft-text)] flex items-center justify-center shrink-0" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-ink">Entradas</p>
+                      <p id="kpiIncomeCount" class="text-xs text-ink-muted">2 lançamentos no mês</p>
+                    </div>
+                  </div>
+                  <p id="kpiIncome" class="text-base sm:text-lg font-bold text-[var(--brand-soft-text)] tabular sensitive-value">
+                    R$ 4.000,00
+                  </p>
+                </div>
+
+                <div class="py-3 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-[var(--amber-soft)] text-[var(--amber-text)] flex items-center justify-center shrink-0" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-ink">Saídas</p>
+                      <p id="kpiExpenseCount" class="text-xs text-ink-muted">8 despesas categorizadas</p>
+                    </div>
+                  </div>
+                  <p id="kpiExpense" class="text-base sm:text-lg font-bold text-ink tabular sensitive-value">
+                    R$ 3.000,00
+                  </p>
+                </div>
+
+                <div class="py-3 last:pb-0 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-[var(--blue-soft)] text-[var(--blue-text)] flex items-center justify-center shrink-0" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-ink">Teto de gastos</p>
+                      <p class="text-xs text-ink-muted">Soma das metas ativas</p>
+                    </div>
+                  </div>
+                  <p id="kpiBudgetCap" class="text-base sm:text-lg font-bold text-ink tabular sensitive-value">
+                    R$ 4.000,00
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRIMARY WORKSPACE: ASYMMETRIC 7 / 5 GRID -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN (7 cols): Transações Recentes + Contas Próximas -->
+            <div class="xl:col-span-7 space-y-6">
+
+              <!-- Transações Recentes Panel -->
+              <div class="surface-panel overflow-hidden">
+                <div class="p-5 sm:p-6 pb-4 space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 class="text-base sm:text-lg font-bold tracking-[-0.015em] text-ink">Transações recentes</h2>
+                      <p id="txFilterStatus" class="text-xs sm:text-sm text-ink-muted mt-0.5">
+                        Mostrando movimentações de Out/26
+                      </p>
+                    </div>
+                    <button type="button" class="btn-secondary min-h-[40px] text-xs" data-nav="extrato">
+                      Ver extrato completo
+                    </button>
+                  </div>
+
+                  <!-- Search + Category Filter Chips -->
+                  <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                      <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                      </svg>
+                      <input
+                        id="txSearchInput"
+                        type="search"
+                        placeholder="Buscar por descrição, categoria ou pagamento..."
+                        class="fluxo-input pl-10 text-sm"
+                        aria-label="Buscar transações"
+                      >
+                    </div>
+                  </div>
+
+                  <div id="categoryFilterBar" class="chip-rail flex items-center gap-2 overflow-x-auto sm:flex-wrap pb-0.5" role="group" aria-label="Filtrar transações por categoria">
+                    <!-- Populated dynamically by js/app.js -->
+                  </div>
+                </div>
+
+                <!-- Transaction List -->
+                <div id="recentTransactionsList" class="border-t border-hairline" aria-live="polite">
+                  <!-- Populated dynamically by js/app.js -->
+                </div>
+              </div>
+
+              <!-- Próximos Vencimentos (US04 — Contas Recorrentes) -->
+              <div class="surface-panel overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b border-hairline">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold tracking-[-0.015em] text-ink">Próximos vencimentos</h2>
+                    <p class="text-xs sm:text-sm text-ink-muted mt-0.5">Lembretes automáticos com 7 e 3 dias de antecedência</p>
+                  </div>
+                  <button type="button" class="btn-secondary min-h-[40px] text-xs" data-nav="contas">
+                    Gerenciar contas
+                  </button>
+                </div>
+                <div id="dashboardBillsList" class="divide-y divide-[var(--border)]">
+                  <!-- Populated dynamically by js/app.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN (5 cols): Interactive Donut Chart + Budget Monitor + Virtual Card -->
+            <div class="xl:col-span-5 space-y-6">
+
+              <!-- Distribuição de Gastos (US03 — Interactive SVG Donut Chart) -->
+              <div class="surface-panel p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-3 mb-5">
+                  <div>
+                    <h2 id="chartTitle" class="text-base sm:text-lg font-bold tracking-[-0.015em] text-ink">
+                      Gastos do mês — Out/26
+                    </h2>
+                    <p class="text-xs sm:text-sm text-ink-muted mt-0.5">
+                      Passe ou clique em uma categoria para filtrar
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-icon w-10 h-10"
+                    data-nav="limites"
+                    aria-label="Editar tetos de gastos por categoria"
+                    title="Editar tetos por categoria"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Interactive SVG Donut -->
+                <div class="donut-wrapper mb-5">
+                  <svg id="expenseDonutSvg" class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Gráfico de distribuição de gastos por categoria">
+                    <circle cx="110" cy="110" r="82" fill="none" stroke="var(--surface-subtle)" stroke-width="26"></circle>
+                    <g id="donutSegmentsGroup"></g>
+                  </svg>
+                  <div class="donut-center">
+                    <span id="donutCenterLabel" class="text-xs font-medium text-ink-muted truncate max-w-full">Total gasto</span>
+                    <span id="donutCenterValue" class="text-xl font-extrabold tracking-[-0.02em] text-ink tabular sensitive-value mt-0.5">
+                      R$ 3.000,00
+                    </span>
+                    <span id="donutCenterPercent" class="text-xs font-mono-data font-semibold text-[var(--brand-soft-text)] mt-1">
+                      100% do mês
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Interactive Legend -->
+                <div id="donutLegendList" class="space-y-1">
+                  <!-- Populated dynamically by js/app.js -->
+                </div>
+              </div>
+
+              <!-- Teto por Categoria — Compact Monitor -->
+              <div class="surface-panel p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h2 class="text-base font-bold tracking-[-0.015em] text-ink">Monitor de limites</h2>
+                    <p class="text-xs text-ink-muted mt-0.5">Categorias mais próximas do teto</p>
+                  </div>
+                  <button type="button" class="text-xs font-semibold text-[var(--brand)] hover:underline min-h-[36px] px-1" data-nav="limites">
+                    Ver todos
+                  </button>
+                </div>
+                <div id="dashboardBudgetPreview" class="space-y-4">
+                  <!-- Populated dynamically by js/app.js -->
+                </div>
+              </div>
+
+              <!-- Fluxo Cartão Virtual (Clean Architectural Accent Component) -->
+              <div class="fluxo-card-visual">
+                <div class="relative z-10 flex items-center justify-between mb-6">
+                  <img src="assets/logo-mark-light.png" alt="Fluxo" width="44" height="22" class="h-6 w-auto object-contain">
+                  <span class="text-xs font-mono-data font-medium text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full">
+                    Virtual ativo
+                  </span>
+                </div>
+                <div class="relative z-10 space-y-1 mb-5">
+                  <p class="text-xs text-slate-300">Fatura parcial no cartão</p>
+                  <p id="cardInvoiceAmount" class="text-2xl font-bold tracking-[-0.02em] tabular sensitive-value">
+                    R$ 740,00
+                  </p>
+                </div>
+                <div class="relative z-10 flex items-end justify-between text-xs text-slate-300 pt-3 border-t border-white/10">
+                  <div>
+                    <p class="text-[11px] text-slate-400">Titular</p>
+                    <p class="font-semibold text-white">GABRIEL A LOPES</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-[11px] text-slate-400">Final</p>
+                    <p class="font-mono-data font-semibold text-white">•••• 4829</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: DEFINIÇÃO DE TETO DE GASTOS (US02 — fintechtela3e4.jpg)
+             ================================================================ -->
+        <section id="view-limites" class="app-view space-y-6" aria-label="Definição de teto de gastos por categoria">
+          <div class="surface-panel p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h2 class="text-xl font-bold tracking-[-0.02em] text-ink">Definição de teto de gastos</h2>
+              <p class="text-sm text-ink-secondary max-w-[65ch]">
+                Ajuste o limite mensal de cada categoria. Ao atingir 75% do valor definido, o Fluxo sinaliza visualmente sem bloquear novos registros.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-soft-text)] shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <div>
+                <p class="text-sm font-bold leading-tight">Alertas ativos</p>
+                <p class="text-xs opacity-90">Notificação automática em 75% do limite</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="budgetCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Populated dynamically by js/app.js -->
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: CONTAS FIXAS E RECORRENTES (US04)
+             ================================================================ -->
+        <section id="view-contas" class="app-view space-y-6" aria-label="Agendamento e lembretes de contas recorrentes">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Form to schedule a recurring bill -->
+            <div class="lg:col-span-5 surface-panel p-5 sm:p-6">
+              <h2 class="text-lg font-bold tracking-[-0.015em] text-ink">Agendar conta recorrente</h2>
+              <p class="text-sm text-ink-muted mt-1 mb-5">
+                Cadastre contas fixas para receber alertas 7 e 3 dias antes do vencimento.
+              </p>
+
+              <form id="billForm" class="space-y-4" novalidate>
+                <div>
+                  <label for="billTitle" class="block text-sm font-semibold text-ink mb-1.5">Título da conta</label>
+                  <input id="billTitle" type="text" class="fluxo-input" placeholder="Ex.: Aluguel, Internet Fibra, Academia" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="billAmount" class="block text-sm font-semibold text-ink mb-1.5">Valor (R$)</label>
+                    <input id="billAmount" type="number" step="0.01" min="0.01" class="fluxo-input tabular" placeholder="150,00" required>
+                  </div>
+                  <div>
+                    <label for="billDay" class="block text-sm font-semibold text-ink mb-1.5">Dia do vencimento</label>
+                    <input id="billDay" type="number" min="1" max="31" class="fluxo-input tabular" placeholder="15" required>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="billFrequency" class="block text-sm font-semibold text-ink mb-1.5">Frequência</label>
+                    <select id="billFrequency" class="fluxo-select">
+                      <option value="Mensal">Mensal</option>
+                      <option value="Anual">Anual</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="billCategory" class="block text-sm font-semibold text-ink mb-1.5">Categoria</label>
+                    <select id="billCategory" class="fluxo-select">
+                      <!-- Synced with app categories -->
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-primary w-full mt-2">
+                  Salvar conta recorrente
+                </button>
+              </form>
+            </div>
+
+            <!-- Scheduled Bills List -->
+            <div class="lg:col-span-7 surface-panel overflow-hidden">
+              <div class="p-5 sm:p-6 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-lg font-bold tracking-[-0.015em] text-ink">Contas programadas</h2>
+                  <p id="billsSummarySubtitle" class="text-sm text-ink-muted mt-0.5">Acompanhe vencimentos pendentes e quitados</p>
+                </div>
+                <span id="billsTotalPending" class="pill pill-info font-mono-data sensitive-value">R$ 0,00 pendente</span>
+              </div>
+              <div id="fullBillsList" class="divide-y divide-[var(--border)]">
+                <!-- Populated dynamically by js/app.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: EXTRATO E RELATÓRIOS FINANCEIROS (US05)
+             ================================================================ -->
+        <section id="view-extrato" class="app-view space-y-6" aria-label="Extrato e exportação de relatórios financeiros">
+          <div class="surface-panel p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+                <div>
+                  <label for="reportStart" class="block text-xs font-semibold text-ink-secondary mb-1.5">Data inicial</label>
+                  <input id="reportStart" type="date" value="2026-10-01" class="fluxo-input text-sm font-mono-data">
+                </div>
+                <div>
+                  <label for="reportEnd" class="block text-xs font-semibold text-ink-secondary mb-1.5">Data final</label>
+                  <input id="reportEnd" type="date" value="2026-10-31" class="fluxo-input text-sm font-mono-data">
+                </div>
+                <div>
+                  <label for="reportType" class="block text-xs font-semibold text-ink-secondary mb-1.5">Tipo</label>
+                  <select id="reportType" class="fluxo-select text-sm">
+                    <option value="all">Todas as movimentações</option>
+                    <option value="income">Somente entradas</option>
+                    <option value="expense">Somente saídas</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 flex-wrap no-print">
+                <button type="button" id="exportCsvBtn" class="btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/>
+                  </svg>
+                  <span>Exportar CSV</span>
+                </button>
+                <button type="button" id="exportPdfBtn" class="btn-primary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                  </svg>
+                  <span>Exportar PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Statement Summary Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5 pt-5 border-t border-hairline">
+              <div>
+                <p class="text-xs font-medium text-ink-muted">Total de receitas no período</p>
+                <p id="reportTotalIncome" class="text-xl font-bold text-[var(--brand-soft-text)] tabular sensitive-value mt-0.5">R$ 0,00</p>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-ink-muted">Total de despesas no período</p>
+                <p id="reportTotalExpense" class="text-xl font-bold text-ink tabular sensitive-value mt-0.5">R$ 0,00</p>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-ink-muted">Saldo líquido do período</p>
+                <p id="reportNetBalance" class="text-xl font-bold text-ink tabular sensitive-value mt-0.5">R$ 0,00</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Responsive Ledger Table -->
+          <div class="surface-panel overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hairline bg-[var(--surface-subtle)] text-xs font-semibold text-ink-secondary">
+                    <th class="py-3.5 px-5">Data</th>
+                    <th class="py-3.5 px-4">Descrição</th>
+                    <th class="py-3.5 px-4">Categoria</th>
+                    <th class="py-3.5 px-4">Pagamento</th>
+                    <th class="py-3.5 px-5 text-right">Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody" class="divide-y divide-[var(--border)] text-sm">
+                  <!-- Populated dynamically by js/app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Subtle Workspace Footer -->
+      <footer class="no-print max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+        <p>Fluxo — Suas Finanças em Movimento · Projeto Fintech FIAP (ADS)</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       SLIDE-OVER DRAWER: NOVA TRANSAÇÃO (US01 + Fluxo Alternativo A1 + E1)
+       ====================================================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+  <aside
+    id="transactionDrawer"
+    class="drawer-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    aria-hidden="true"
+  >
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 border-b border-hairline flex items-center justify-between gap-4">
+      <div>
+        <h2 id="drawerTitle" class="text-lg font-bold tracking-[-0.015em] text-ink">Nova transação</h2>
+        <p class="text-xs text-ink-muted mt-0.5">Registre entradas ou saídas e atualize o painel na hora.</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        class="btn-icon w-10 h-10"
+        aria-label="Fechar painel de nova transação"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Form Body -->
+    <form id="transactionForm" class="flex-1 overflow-y-auto px-6 py-5 space-y-5" novalidate>
+      <!-- Validation Error Banner (Fluxo de Exceção E1) -->
+      <div
+        id="txFormError"
+        class="hidden p-3.5 rounded-xl bg-[var(--danger-soft)] text-[var(--danger-text)] text-sm font-medium flex items-start gap-2.5"
+        role="alert"
+      >
+        <svg class="shrink-0 mt-0.5" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+        </svg>
+        <span id="txFormErrorText">Por favor, preencha todos os campos corretamente.</span>
+      </div>
+
+      <!-- Tipo: Entrada vs Saída -->
+      <div>
+        <span class="block text-sm font-semibold text-ink mb-2">Tipo de movimentação</span>
+        <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Tipo de transação">
+          <button type="button" class="pay-option justify-center" data-tx-type="expense" role="radio" aria-checked="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+            </svg>
+            <span>Saída</span>
+          </button>
+          <button type="button" class="pay-option justify-center" data-tx-type="income" role="radio" aria-checked="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>
+            </svg>
+            <span>Entrada</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Valor + Data -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="txAmount" class="block text-sm font-semibold text-ink mb-1.5">Valor (R$)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-muted pointer-events-none">R$</span>
+            <input
+              id="txAmount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              placeholder="0,00"
+              class="fluxo-input pl-10 tabular font-semibold"
+              required
+            >
+          </div>
+        </div>
+
+        <div>
+          <label for="txDate" class="block text-sm font-semibold text-ink mb-1.5">Data</label>
+          <input
+            id="txDate"
+            type="date"
+            value="2026-10-12"
+            class="fluxo-input font-mono-data text-sm"
+            required
+          >
+        </div>
+      </div>
+
+      <!-- Categoria + Fluxo Alternativo A1 (Criar Nova Categoria) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="txCategory" class="text-sm font-semibold text-ink">Categoria</label>
+          <button
+            type="button"
+            id="toggleNewCatBtn"
+            class="text-xs font-semibold text-[var(--brand)] hover:underline min-h-[32px] px-1"
+          >
+            + Criar nova categoria
+          </button>
+        </div>
+
+        <select id="txCategory" class="fluxo-select">
+          <!-- Populated dynamically by js/app.js -->
+        </select>
+
+        <!-- Inline New Category Creator (Fluxo Alternativo A1) -->
+        <div id="newCategoryPanel" class="hidden surface-subtle p-4 space-y-3">
+          <p class="text-xs font-bold text-ink">Nova categoria personalizada</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="newCatName" type="text" placeholder="Nome (ex.: Educação)" class="fluxo-input text-sm">
+            <input id="newCatLimit" type="number" min="10" step="10" placeholder="Teto mensal (R$)" class="fluxo-input text-sm tabular">
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-xs font-medium text-ink-secondary">
+              <span>Cor:</span>
+              <input id="newCatColor" type="color" value="#0284C7" class="w-8 h-8 rounded cursor-pointer border border-hairline bg-transparent">
+            </label>
+            <button type="button" id="saveNewCatBtn" class="btn-secondary min-h-[38px] text-xs px-3">
+              Adicionar categoria
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forma de Pagamento (fintechtela3e4.jpg) -->
+      <div>
+        <span class="block text-sm font-semibold text-ink mb-2">Forma de pagamento</span>
+        <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Forma de pagamento">
+          <button type="button" class="pay-option" data-pay-method="Pix" role="radio" aria-checked="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 2 10 10-10 10L2 12Z"/>
+            </svg>
+            <span>Pix</span>
+          </button>
+          <button type="button" class="pay-option" data-pay-method="Cartão" role="radio" aria-checked="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+            </svg>
+            <span>Cartão</span>
+          </button>
+          <button type="button" class="pay-option" data-pay-method="Boleto" role="radio" aria-checked="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/>
+            </svg>
+            <span>Boleto</span>
+          </button>
+          <button type="button" class="pay-option" data-pay-method="Dinheiro" role="radio" aria-checked="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>
+            </svg>
+            <span>Dinheiro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Descrição -->
+      <div>
+        <label for="txDescription" class="block text-sm font-semibold text-ink mb-1.5">Descrição</label>
+        <textarea
+          id="txDescription"
+          rows="2"
+          placeholder="Ex.: Almoço executivo, Freelancer no fim de semana, Combustível..."
+          class="fluxo-textarea resize-none"
+        ></textarea>
+      </div>
+
+      <!-- Comprovante Dropzone (fintechtela3e4.jpg) -->
+      <div>
+        <span class="block text-sm font-semibold text-ink mb-1.5">Comprovante (opcional)</span>
+        <label id="receiptDropzone" class="receipt-dropzone block" for="txReceiptInput">
+          <input id="txReceiptInput" type="file" accept=".pdf,.png,.jpg,.jpeg" class="sr-only">
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-10 h-10 rounded-full bg-[var(--surface)] border border-hairline flex items-center justify-center text-ink-secondary" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+              </svg>
+            </span>
+            <p id="receiptFileLabel" class="text-sm font-semibold text-ink">Anexe seu comprovante aqui</p>
+            <p class="text-xs text-ink-muted">Arraste ou clique para selecionar PDF, PNG ou JPG</p>
+          </div>
+        </label>
+      </div>
+    </form>
+
+    <!-- Drawer Sticky Footer -->
+    <div class="px-6 py-4 border-t border-hairline bg-[var(--surface-subtle)] flex items-center justify-end gap-3">
+      <button type="button" id="cancelDrawerBtn" class="btn-secondary">
+        Cancelar
+      </button>
+      <button type="submit" form="transactionForm" class="btn-primary">
+        Salvar transação
+      </button>
+    </div>
+  </aside>
+
+  <!-- Live Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
